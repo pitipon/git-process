@@ -94,5 +94,90 @@ What could break and who it affects.
 2. **A separate logs repo on GitHub** where important actions (merges, deploys, permission changes, DNS changes) are committed as durable history. repo สำหรับ log แยกต่างหากบน GitHub โดย commit เฉพาะ action สำคัญ (merge, deploy, เปลี่ยน permission, เปลี่ยน DNS) เป็นประวัติถาวร
 - Never log secrets, tokens, or passwords. ห้ามบันทึก secrets, token หรือ password ลงใน log
 
+## 9. Task spec format / รูปแบบไฟล์ spec มาตรฐาน
+
+Every task spec file (see 8.2) must have these six sections, in this order.
+ทุกไฟล์ spec (ดูข้อ 8.2) ต้องมีครบ 6 หัวข้อนี้ เรียงตามลำดับ
+
+| # | Section | EN | TH |
+|---|---|---|---|
+| 1 | **GOAL** | One sentence: what to accomplish | 1 ประโยค: ต้องการให้สำเร็จอะไร |
+| 2 | **SCOPE** | Files/repos allowed to touch, plus an explicit list of what must NOT be touched | ไฟล์/repo ที่แตะได้ และรายการสิ่งที่ห้ามแตะอย่างชัดเจน |
+| 3 | **STEPS** | Ordered actions for the coding agent | ขั้นตอนเรียงลำดับให้ coding agent ทำ |
+| 4 | **VERIFICATION** | What to check before calling it done (tests, preview URL, no errors) | สิ่งที่ต้องตรวจก่อนถือว่าเสร็จ (tests, preview URL, ไม่มี error) |
+| 5 | **DONE CRITERIA** | The exact condition that means the task is complete | เงื่อนไขที่ชัดเจนว่างานเสร็จแล้ว |
+| 6 | **AUDIT** | Log entries the bot must write at start, at each major step, and on completion | log ที่ bot ต้องเขียนตอนเริ่ม, ทุกขั้นสำคัญ และตอนจบ |
+
+File location / ที่เก็บไฟล์: `specs/<YYYY-MM-DD>-<short-name>.md`
+
+### Template
+
+```
+# Spec: <short-name>
+
+## GOAL
+<one sentence>
+
+## SCOPE
+Allowed:
+- <repo>/<file>
+Must NOT touch:
+- <files, branches, environments, domains>
+
+## STEPS
+1. ...
+2. ...
+
+## VERIFICATION
+- [ ] ...
+
+## DONE CRITERIA
+<exact condition>
+
+## AUDIT
+- START: ...
+- STEP: ...
+- DONE: ...
+```
+
+### Example (fictional) / ตัวอย่าง (สมมติ)
+
+```
+# Spec: footer-year
+
+## GOAL
+Update the copyright year in the site footer from 2025 to 2026.
+เปลี่ยนปีลิขสิทธิ์ใน footer จาก 2025 เป็น 2026
+
+## SCOPE
+Allowed:
+- example-site/index.html (footer only)
+Must NOT touch:
+- any other file, the main branch directly, production, DNS
+
+## STEPS
+1. git checkout main && git pull
+2. git checkout -b feature/footer-year
+3. Coding agent edits the footer text in index.html only
+4. Commit, push the branch, deploy a preview
+5. Open a PR using the standard template (section 4)
+
+## VERIFICATION
+- [ ] Diff is one line in index.html
+- [ ] Preview URL returns HTTP 200 and shows "© 2026"
+- [ ] No console or build errors
+- [ ] Production still shows the old footer
+
+## DONE CRITERIA
+PR is open with a passing review and a working preview link, waiting for user approval to merge and deploy.
+PR เปิดแล้ว, review ผ่าน, มี preview link ที่ใช้งานได้ และรอ user approve เพื่อ merge และ deploy
+
+## AUDIT
+- START: 2026-01-10T09:00+08:00 spec footer-year started, branch feature/footer-year
+- STEP: 2026-01-10T09:04+08:00 commit abc1234 pushed
+- STEP: 2026-01-10T09:06+08:00 preview deployed <preview URL>
+- DONE: 2026-01-10T09:08+08:00 PR #12 opened, review passed
+```
+
 ## Golden rules
 ห้าม push ตรงเข้า main • ห้าม force-push • preview ก่อนเสมอ • production ต้องมี approval • ห้ามมี secrets ใน repo • รายงานผลจริงเท่านั้น ห้ามเดา
