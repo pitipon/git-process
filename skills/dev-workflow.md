@@ -66,5 +66,33 @@ What could break and who it affects.
 - ห้ามแตะ DNS, domain หรือ project อื่นที่ไม่เกี่ยวข้อง
 - บันทึก rollback plan ทุกครั้ง (commit ก่อนหน้า หรือ deployment id เดิม)
 
+## 8. Operational guardrails
+
+### 8.1 Environment separation / แยก environment
+- **EN:** Dev and staging must run on separate machines or namespaces from production. Remote bots may only touch dev environments, never production directly.
+- **TH:** dev และ staging ต้องแยกเครื่องหรือ namespace ออกจาก production โดย bot ที่สั่งงานจากระยะไกลแตะได้เฉพาะ dev เท่านั้น ห้ามแตะ production โดยตรง
+- Production changes only go through the approved deploy step in section 7. การเปลี่ยน production ต้องผ่านขั้น deploy ที่ได้รับ approval ตามข้อ 7 เท่านั้น
+
+### 8.2 Task specs as files / งานต้องเขียนเป็นไฟล์ spec
+- **EN:** Work requested from a phone (or any remote channel) is written as a spec file in the repo and treated like code (branch, commit, review).
+- **TH:** งานที่สั่งจากมือถือหรือช่องทางระยะไกล ต้องเขียนเป็นไฟล์ spec ใน repo และจัดการเหมือน code (branch, commit, review)
+- Every spec states / ทุก spec ต้องระบุ:
+  - **What to do:** งานที่ต้องทำ
+  - **What to verify:** สิ่งที่ต้องตรวจสอบ
+  - **Definition of done:** เมื่อไหร่ถือว่าเสร็จ
+
+```
+# Spec: <short-name>
+## What to do
+## What to verify
+## Done when
+```
+
+### 8.3 Audit trail / บันทึกการกระทำของ bot
+บันทึก 2 ที่ / Logged in two places:
+1. **Local append-only log files** on the dev machine with timestamp and exact command, for full detail. ไฟล์ log แบบเขียนต่อท้ายอย่างเดียว (append-only) บนเครื่อง dev มี timestamp และ command ครบทุกขั้น
+2. **A separate logs repo on GitHub** where important actions (merges, deploys, permission changes, DNS changes) are committed as durable history. repo สำหรับ log แยกต่างหากบน GitHub โดย commit เฉพาะ action สำคัญ (merge, deploy, เปลี่ยน permission, เปลี่ยน DNS) เป็นประวัติถาวร
+- Never log secrets, tokens, or passwords. ห้ามบันทึก secrets, token หรือ password ลงใน log
+
 ## Golden rules
 ห้าม push ตรงเข้า main • ห้าม force-push • preview ก่อนเสมอ • production ต้องมี approval • ห้ามมี secrets ใน repo • รายงานผลจริงเท่านั้น ห้ามเดา
